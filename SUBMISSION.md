@@ -2,7 +2,9 @@ Submission Header: Problem 1 - High-Precision Bond Pricing Engine
 Candidate Name: Somavarapu Sai Venkata Teja
 Institution & Roll Identifier: VIT-AP | 23BCE8409
 GitHub Repository Link: https://github.com/SaiVenkataTej/yubi-challenge
-Target Commit Hash: [TO BE FILLED]
+Target Commit Hash: db647f780da04282b93c61174f6652160152521f
+
+Code frozen at this commit; the submitted commit differs only by this line.
 
 ## 1. Problem Definition
 
