@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime
 import pytest
 
-from bondengine.calendar import (
+from bondengine.business_days import (
     adjust,
     is_business_day,
     is_weekend,
@@ -222,6 +222,27 @@ def test_month_end_schedule_through_february_leap_and_non_leap() -> None:
         datetime.date(2025, 3, 30),
         datetime.date(2025, 4, 30),
     ]
+
+    # Semi-annual 2026-04-30 to 2027-04-30 (Apr 30 is month-end of 30-day month; Oct has 31 days):
+    # - end_of_month=False (also default): keeps day=min(30, 31)=30 -> [2026-10-30, 2027-04-30].
+    # - end_of_month=True (opt-in): snaps Oct 2026 to month-end 31 -> [2026-10-31, 2027-04-30].
+    assert generate_coupon_dates(
+        issue=datetime.date(2026, 4, 30),
+        maturity=datetime.date(2027, 4, 30),
+        frequency=2,
+    ) == [datetime.date(2026, 10, 30), datetime.date(2027, 4, 30)]
+    assert generate_coupon_dates(
+        issue=datetime.date(2026, 4, 30),
+        maturity=datetime.date(2027, 4, 30),
+        frequency=2,
+        end_of_month=False,
+    ) == [datetime.date(2026, 10, 30), datetime.date(2027, 4, 30)]
+    assert generate_coupon_dates(
+        issue=datetime.date(2026, 4, 30),
+        maturity=datetime.date(2027, 4, 30),
+        frequency=2,
+        end_of_month=True,
+    ) == [datetime.date(2026, 10, 31), datetime.date(2027, 4, 30)]
 
 
 def test_short_first_period_stub_pro_rating() -> None:

@@ -7,7 +7,7 @@ from collections.abc import Iterable
 import datetime
 import math
 
-from bondengine.calendar import adjust, normalize_business_day_convention
+from bondengine.business_days import adjust, normalize_business_day_convention
 from bondengine.daycount import day_count, normalize_convention
 
 SUPPORTED_FREQUENCIES: tuple[int, ...] = (1, 2, 4, 12)
@@ -107,11 +107,11 @@ def generate_coupon_dates(
     issue: datetime.date,
     maturity: datetime.date,
     frequency: int,
-    end_of_month: bool = True,
+    end_of_month: bool = False,
     business_day_convention: str = "Unadjusted",
     holidays: Iterable[datetime.date] | None = None,
 ) -> list[datetime.date]:
-    """Generate coupon payment dates backward from maturity (unadjusted by default, optional EOM and holiday adjustment); e.g. generate_coupon_dates(datetime.date(2025, 1, 15), datetime.date(2027, 1, 15), 2)."""
+    """Generate coupon payment dates backward from maturity (unadjusted and end_of_month=False by default; pass end_of_month=True to snap month-end maturities to month-ends); e.g. generate_coupon_dates(datetime.date(2025, 1, 15), datetime.date(2027, 1, 15), 2)."""
     _validate_schedule_inputs(
         issue=issue,
         maturity=maturity,
@@ -132,12 +132,12 @@ def generate_schedule(
     frequency: int,
     face_value: float,
     coupon_rate: float,
-    end_of_month: bool = True,
+    end_of_month: bool = False,
     business_day_convention: str = "Unadjusted",
     holidays: Iterable[datetime.date] | None = None,
     day_count_convention: str = "30/360 US",
 ) -> list[CashFlow]:
-    """Generate (date, coupon_amount, principal_amount) cash flows backward from maturity; supports EOM, short first stub pro-rated by day_count, and zero-coupon (coupon_rate=0.0 as decimal); e.g. generate_schedule(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 1, 100.0, 0.06)."""
+    """Generate (date, coupon_amount, principal_amount) cash flows backward from maturity; end_of_month=False by default (True is opt-in), supports short first stub pro-rated by day_count, and zero-coupon (coupon_rate=0.0 as decimal); e.g. generate_schedule(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 1, 100.0, 0.06)."""
     _validate_schedule_inputs(
         issue=issue,
         maturity=maturity,
@@ -181,11 +181,11 @@ def coupon_period_bounds(
     maturity: datetime.date,
     frequency: int,
     settlement: datetime.date,
-    end_of_month: bool = True,
+    end_of_month: bool = False,
     business_day_convention: str = "Unadjusted",
     holidays: Iterable[datetime.date] | None = None,
 ) -> tuple[datetime.date, datetime.date, datetime.date | None]:
-    """Return unadjusted (accrual_start, period_start, next_coupon) around settlement; business-day adjustment affects payment dates only, not accrual or discount periods, and inside a short stub accrual_start is issue while period_start is the notional previous date; e.g. coupon_period_bounds(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 2, datetime.date(2025, 4, 15))."""
+    """Return unadjusted (accrual_start, period_start, next_coupon) around settlement (end_of_month=False by default); business-day adjustment affects payment dates only, not accrual or discount periods, and inside a short stub accrual_start is issue while period_start is the notional previous date; e.g. coupon_period_bounds(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 2, datetime.date(2025, 4, 15))."""
     _validate_schedule_inputs(
         issue=issue,
         maturity=maturity,

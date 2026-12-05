@@ -8,7 +8,7 @@ def test_import_scaffold() -> None:
     module_names = (
         "bondengine",
         "bondengine.daycount",
-        "bondengine.calendar",
+        "bondengine.business_days",
         "bondengine.schedule",
         "bondengine.pricer",
         "bondengine.solver",

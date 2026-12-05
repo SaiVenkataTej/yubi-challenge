@@ -86,6 +86,23 @@ def test_par_bond_on_coupon_date_clean_price_100() -> None:
         assert dirty_price(bond, coupon_dt, 0.06) == pytest.approx(100.0, abs=1e-12)
         assert clean_price(bond, coupon_dt, 0.06) == pytest.approx(100.0, abs=1e-12)
 
+    # Hand calculation for month-end issue/maturity under default end_of_month=False:
+    # Bond: 2026-04-30 to 2027-04-30, semi-annual (freq=2), 6% coupon, yield 6% (y/2 = 0.03), face 100.
+    # Under default end_of_month=False: backward 6m coupon dates are [2026-10-30, 2027-04-30].
+    # At issue 2026-04-30 (coupon date): w = days(2026-04-30, 2026-10-30) / days(2026-04-30, 2026-10-30) = 1.0.
+    # Cash flows: 3.0 at k=1 (2026-10-30), 103.0 at k=2 (2027-04-30).
+    # PV = 3.0 / 1.03 + 103.0 / 1.03^2 = (3.0*1.03 + 103.0) / 1.0609 = 106.09 / 1.0609 = 100.0.
+    apr_bond = Bond(
+        issue=datetime.date(2026, 4, 30),
+        maturity=datetime.date(2027, 4, 30),
+        coupon_rate=0.06,
+        frequency=2,
+        face_value=100.0,
+        day_count_convention="30/360 US",
+    )
+    assert apr_bond.end_of_month is False
+    assert dirty_price(apr_bond, datetime.date(2026, 4, 30), 0.06) == pytest.approx(100.0, abs=1e-12)
+
 
 def test_accrued_interest_rules_and_bounds() -> None:
     """Verify accrued interest mid-period, on coupon dates, before next coupon, and in short first stub; e.g. 1.5."""
@@ -186,7 +203,8 @@ def test_settlement_on_maturity_and_unadjusted_period_bounds() -> None:
     # Weekend maturity 2025-05-31 (Sat) with Modified Following vs Unadjusted:
     # Unadjusted accrual/discount bounds are identical (2024-11-30 to 2025-05-31 = 180 days under 30/360 US).
     # On 2025-02-28: 2024-11-30 to 2025-02-28 is 360*1 + 30*(2-11) + (28-30) = 88 days (Feb 28 only becomes 30
-    # when the start date is also the last day of February), and 2025-02-28 to 2025-05-31 is 90 days remaining.
+    # when the start date is also the last day of February), whereas from 2025-02-28 to 2025-05-31 the start
+    # date IS the last day of February (d1 -> 30, d2 -> 30), so 30*3 + (30-30) = 90 days.
     # So accrued = 3.0 * 88/180 = 1.4666666666666667, and dirty = 103 / 1.025^(90/180).
     unadj = Bond(
         issue=datetime.date(2024, 11, 30),

@@ -6,14 +6,14 @@ from dataclasses import dataclass
 import datetime
 import math
 
-from bondengine.calendar import normalize_business_day_convention
+from bondengine.business_days import normalize_business_day_convention
 from bondengine.daycount import normalize_convention
 from bondengine.schedule import SUPPORTED_FREQUENCIES
 
 
 @dataclass(frozen=True)
 class Bond:
-    """Immutable fixed-rate or zero-coupon bond contract; e.g. Bond(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 0.06, 1)."""
+    """Immutable fixed-rate or zero-coupon bond contract (end_of_month=False by default); e.g. Bond(datetime.date(2025, 1, 15), datetime.date(2028, 1, 15), 0.06, 1)."""
 
     issue: datetime.date
     maturity: datetime.date
@@ -21,7 +21,7 @@ class Bond:
     frequency: int
     face_value: float = 100.0
     day_count_convention: str = "30/360 US"
-    end_of_month: bool = True
+    end_of_month: bool = False
     business_day_convention: str = "Unadjusted"
     holidays: frozenset[datetime.date] = frozenset()
 
