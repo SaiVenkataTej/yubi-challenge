@@ -1,0 +1,25 @@
+bond_id,issue,maturity,coupon_rate,frequency,face_value,day_count,business_day_convention,end_of_month,settlement,yield,price,price_type
+B01,2025-01-15,2028-01-15,0.06,1,100,30/360 US,Unadjusted,false,2025-01-15,0.06,,
+B02,2025-01-15,2028-01-15,0.06,2,100,30/360 US,Unadjusted,false,2025-04-15,0.055,,
+B03,2025-01-01,2030-01-01,0.0,1,1000,Actual/365 Fixed,Unadjusted,false,2026-07-01,0.045,,
+B04,2025-02-01,2029-02-01,0.0,2,100,Actual/365 Fixed,Unadjusted,false,2026-05-10,,88.5,dirty
+B05,2024-03-31,2027-03-31,0.05,4,100,30E/360,Modified Following,false,2025-08-15,0.048,,
+BAD_DAYCOUNT,2025-01-15,2028-01-15,0.05,2,100,ACT/ACT RANDOM,Unadjusted,false,2025-04-15,0.05,,
+B06,2025-01-15,2027-01-15,0.045,12,100,Actual/360,Following,false,2025-06-20,0.052,,
+B07,2024-01-15,2028-01-15,0.0425,2,1000,Actual/Actual ISDA,Unadjusted,false,2024-04-10,0.04,,
+B08,2025-03-01,2028-07-15,0.055,2,100,30/360 US,Unadjusted,false,2025-05-01,0.05,,
+B09,2025-03-01,2028-07-15,0.055,2,100,30/360 US,Unadjusted,false,2025-09-10,,101.25,clean
+B10,2026-04-30,2029-04-30,0.06,2,100,30/360 US,Unadjusted,true,2026-07-15,0.06,,
+BAD_DATES_ORDER,2028-01-15,2025-01-15,0.05,2,100,30/360 US,Unadjusted,false,2026-01-15,0.05,,
+B11,2026-04-30,2029-04-30,0.06,2,100,30/360 US,Unadjusted,false,2026-07-15,0.06,,
+B12,2023-06-15,2033-06-15,0.085,2,100,30E/360,Unadjusted,false,2025-11-03,,112.4,clean
+B13,2024-07-01,2031-07-01,0.015,2,100,Actual/365 Fixed,Modified Following,false,2026-03-18,,91.2,dirty
+B14,2025-01-10,2027-01-10,0.01,1,100,30E/360,Modified Following,false,2025-08-20,-0.005,,
+B15,2025-01-15,2028-01-15,0.06,2,,,,,2025-01-15,,100.0,
+BAD_BOTH_YIELD_PRICE,2025-01-15,2028-01-15,0.05,2,100,30/360 US,Unadjusted,false,2025-04-15,0.05,100.0,dirty
+B16,2025-05-01,2030-05-01,0.05,2,,,,,2025-05-01,0.05,,
+B17,2024-10-15,2029-10-15,0.0625,4,100,Actual/360,Following,false,2026-01-20,,103.5,dirty
+B18,2020-02-29,2040-02-28,0.0375,2,10000,Actual/Actual ISDA,Unadjusted,true,2026-04-01,0.046,,
+B19,2025-01-15,2027-01-15,0.054,12,100,Actual/365 Fixed,Unadjusted,false,2025-10-05,,99.8,clean
+B20,2025-01-15,2026-01-15,0.04,2,100,30/360 US,Unadjusted,false,2025-10-15,,99.75,dirty
+BAD_MALFORMED_DATE,2025/01/15,2028-01-15,0.05,2,100,30/360 US,Unadjusted,false,2025-04-15,0.05,,
