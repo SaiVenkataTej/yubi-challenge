@@ -306,7 +306,7 @@ def _brent_solve(
         if abs(m) <= tol_act:
             if abs(fb) <= price_tol:
                 return b, iteration
-            raise ValueError(f"Brent fallback reached machine bracket limit without meeting price_tol ({abs(fb):.3e})")
+            raise ValueError(f"Brent fallback reached machine bracket limit without meeting price tolerance ({abs(fb):.3e})")
 
         if abs(e) >= tol_act and abs(fa) > abs(fb):
             s = fb / fa
@@ -355,9 +355,10 @@ def yield_from_price(
     price_tol: float = 1e-12,
     max_iter: int = 200,
 ) -> YieldResult:
-    """Solve periodic yield where dirty_price(bond, settlement, yield_) == target within 1e-12 on price (adding accrued_interest when price_type=='clean'). Uses Newton's method first with Brent's bracketed fallback: Newton converges quadratically near the root, while Brent guarantees convergence when Newton overshoots below -frequency, diverges on flat high-yield tails, crawls slowly on steep convex curves, or hits a near-zero derivative; e.g. yield_from_price(bond_3yr_6pct, date(2025, 1, 15), 102.72324843794765).yield_ -> 0.05."""
+    """Solve periodic yield where dirty_price(bond, settlement, yield_) matches target_dirty within tol_eff = max(price_tol, 16 * sys.float_info.epsilon * target_dirty), where price_tol acts as a minimum absolute price tolerance scaled up for large face values whose float64 ULP exceeds 1e-12 (adding accrued_interest when price_type=='clean'). Uses Newton's method first with Brent's bracketed fallback: Newton converges quadratically near the root, while Brent guarantees convergence when Newton overshoots below -frequency, diverges on flat high-yield tails, crawls slowly on steep convex curves, or hits a near-zero derivative; e.g. yield_from_price(bond_3yr_6pct, date(2025, 1, 15), 102.72324843794765).yield_ -> 0.05."""
     target_input = _validate_solver_inputs(bond, settlement, price, price_type, price_tol, max_iter)
     target_dirty = target_input + accrued_interest(bond, settlement) if price_type == "clean" else target_input
+    tol_eff = max(price_tol, 16.0 * _EPS * target_dirty)
 
     terms = _cash_flow_terms(bond, settlement)
     low, high, f_low, f_high = _find_bracket(terms, bond.frequency, target_dirty)
@@ -378,10 +379,10 @@ def yield_from_price(
         low=low,
         high=high,
         initial_y=start_y,
-        price_tol=price_tol,
+        price_tol=tol_eff,
         max_newton_iter=max_newton_iter,
     )
-    if newton_y is not None and abs(dirty_price(bond, settlement, newton_y) - target_dirty) <= price_tol:
+    if newton_y is not None and abs(dirty_price(bond, settlement, newton_y) - target_dirty) <= tol_eff:
         return YieldResult(yield_=newton_y, method="newton", iterations=newton_iters)
 
     remaining_iters = max_iter - newton_iters
@@ -396,10 +397,10 @@ def yield_from_price(
         high=high,
         f_low=f_low,
         f_high=f_high,
-        price_tol=price_tol,
+        price_tol=tol_eff,
         max_iter=remaining_iters,
     )
     residual = abs(dirty_price(bond, settlement, brent_y) - target_dirty)
-    if residual > price_tol:
-        raise ValueError(f"Yield solver final price residual ({residual:.3e}) exceeds tolerance ({price_tol:.3e})")
+    if residual > tol_eff:
+        raise ValueError(f"Yield solver final price residual ({residual:.3e}) exceeds tolerance ({tol_eff:.3e})")
     return YieldResult(yield_=brent_y, method="brent", iterations=newton_iters + brent_iters)

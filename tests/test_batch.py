@@ -443,3 +443,35 @@ def test_empty_header_only_missing_columns_and_row_validation_errors(
     assert res_bad.total_rows == len(bad_rows)
     assert len(res_bad.priced_rows) == 0
     assert len(res_bad.error_rows) == len(bad_rows)
+
+
+def test_unexpected_exception_in_row_captured_as_error_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify unexpected exception (KeyError) in risk_measures logs ErrorRow with type+message without halting batch; e.g. 3 == 2 + 1."""
+    import bondengine.batch as batch_mod
+
+    orig_risk_measures = batch_mod.risk_measures
+
+    def faulty_risk_measures(bond: Bond, settlement: datetime.date, yield_: float) -> object:
+        # Target only the bond corresponding to bond_id='ERR_KEY' (identified by face_value=250.0).
+        if bond.face_value == 250.0:
+            raise KeyError("missing risk factor")
+        return orig_risk_measures(bond, settlement, yield_)
+
+    monkeypatch.setattr(batch_mod, "risk_measures", faulty_risk_measures)
+
+    rows = [
+        _make_row("OK_1", "2025-01-15", "2028-01-15", "0.06", "1", "2025-01-15", face_value="100", yield_val="0.06"),
+        _make_row("ERR_KEY", "2025-01-15", "2028-01-15", "0.06", "1", "2025-01-15", face_value="250", yield_val="0.06"),
+        _make_row("OK_2", "2025-01-15", "2028-01-15", "0.05", "2", "2025-04-15", face_value="100", yield_val="0.05"),
+    ]
+    res = process_rows(rows, workers=1)
+    assert res.total_rows == 3
+    assert len(res.priced_rows) == 2
+    assert len(res.error_rows) == 1
+    assert res.total_rows == len(res.priced_rows) + len(res.error_rows)
+    assert [row.bond_id for row in res.priced_rows] == ["OK_1", "OK_2"]
+    err = res.error_rows[0]
+    assert err.row_number == 2
+    assert err.bond_id == "ERR_KEY"
+    assert "KeyError" in err.reason
+    assert "missing risk factor" in err.reason

@@ -100,8 +100,8 @@ def _evaluate_indexed_row(item: tuple[int, Mapping[str | None, str | None]]) -> 
             yield_elasticity=rm.yield_elasticity,
             solver_method=solver_method,
         )
-    except (ValueError, TypeError, ArithmeticError, RuntimeError) as exc:
-        return ErrorRow(row_number=row_number, bond_id=bond_id, reason=str(exc))
+    except Exception as exc:
+        return ErrorRow(row_number=row_number, bond_id=bond_id, reason=f"{type(exc).__name__}: {exc}")
 
 
 def process_rows(
